@@ -1,0 +1,28 @@
+name: ARMv8.0 test APK
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Lower CPU target to ARMv8.0
+        run: |
+          sed -i 's/-march=armv8\.2-a+lse+rcpc/-march=armv8-a/g' android-app/CMakeLists.txt tools/build_apk.py
+          grep -n 'march=armv8-a' android-app/CMakeLists.txt tools/build_apk.py
+
+      - name: Build
+        run: sh build.sh build --ludashi --accept-licenses
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: machlator-armv80
+          path: work/*.apk
+          if-no-files-found: error
